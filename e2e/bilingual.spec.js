@@ -49,17 +49,20 @@ test("publishes distinct canonical, alternates and structured data for each arti
 test("navigates static archive pages and finds full-body terms beyond page one", async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 760 });
   await page.goto("/pt/blog/");
+  await page.getByRole("switch").click();
   const pagination = page.getByRole("navigation", { name: "Páginas dos artigos" });
   await expect(pagination.getByRole("link", { name: "Página 2" })).toBeVisible();
   await pagination.getByRole("link", { name: "Página 2" }).focus();
   await expect(pagination.getByRole("link", { name: "Página 2" })).toBeFocused();
   await page.keyboard.press("Enter");
   await expect(page).toHaveURL(/\/pt\/blog\/page\/2\/$/);
+  await expect(page.getByRole("switch")).toBeChecked();
   await expect(page.getByRole("heading", { level: 3, name: "Arquivo exemplo 1" })).toBeVisible();
   await expect(page.getByRole("navigation", { name: "Páginas dos artigos" }).getByRole("link", { name: "Página 2" })).toHaveAttribute("aria-current", "page");
   await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href", "https://lucas-reis.com/pt/blog/page/2/");
   await page.getByRole("navigation", { name: "Idioma do blog" }).getByRole("link", { name: "EN" }).click();
   await expect(page).toHaveURL(/\/blog\/$/);
+  await expect(page.getByRole("switch")).toBeChecked();
   await page.getByRole("searchbox", { name: "Search posts" }).fill("hiddenarchiveword");
   await page.getByRole("button", { name: "Search", exact: true }).click();
   await expect(page.getByRole("region", { name: "Search results" }).getByRole("link", { name: "Archive fixture 1" })).toBeVisible();

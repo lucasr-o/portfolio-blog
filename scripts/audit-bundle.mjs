@@ -63,7 +63,7 @@ const report = {
 
 console.log(JSON.stringify(report, null, 2));
 
-const expectedClientBoundaries = ["components/BlogSearch.jsx", "components/SecurityTerminal.jsx", "packages/blog-ui/GifImage.jsx"];
+const expectedClientBoundaries = ["components/BlogSearch.jsx", "components/SecurityTerminal.jsx", "components/ThemeSwitch.jsx", "packages/blog-ui/GifImage.jsx"];
 if (JSON.stringify(clientBoundaries.sort()) !== JSON.stringify(expectedClientBoundaries)) {
   throw new Error(`Unexpected application client boundaries: ${clientBoundaries.join(", ")}`);
 }

@@ -21,9 +21,13 @@ for (const route of routes) {
     const unnamedLinks = await page.locator("a").evaluateAll((links) => links.filter((link) => !link.getAttribute("aria-label") && !link.textContent.trim()).length);
     expect(unnamedLinks).toBe(0);
 
-    const results = await new AxeBuilder({ page }).analyze();
-    const severeViolations = results.violations.filter((violation) => violation.id === "heading-order" || ["serious", "critical"].includes(violation.impact));
-    expect(severeViolations).toEqual([]);
+    for (const dark of [false, true]) {
+      if (dark) await page.getByRole("switch").click();
+      await expect(page.locator("html")).toHaveCSS("color-scheme", dark ? "dark" : "light");
+      const results = await new AxeBuilder({ page }).analyze();
+      const severeViolations = results.violations.filter((violation) => violation.id === "heading-order" || ["serious", "critical"].includes(violation.impact));
+      expect(severeViolations).toEqual([]);
+    }
   });
 }
 
@@ -39,6 +43,10 @@ test("keyboard focus is visible and reaches primary navigation", async ({ page }
   expect(Number.parseFloat(focusStyle.outlineWidth)).toBeGreaterThanOrEqual(3);
 
   for (let press = 0; press < 5; press += 1) await page.keyboard.press("Tab");
+  const toggle = page.getByRole("switch", { name: "Dark mode" });
+  await expect(toggle).toBeFocused();
+  await expect(toggle).toHaveCSS("outline-style", "solid");
+  await page.keyboard.press("Tab");
   await expect(page.getByRole("link", { name: "Contact" })).toBeFocused();
 });
 

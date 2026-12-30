@@ -4,12 +4,25 @@ import { describe, expect, it } from "vitest";
 
 const css = fs.readFileSync(path.join(process.cwd(), "app/globals.css"), "utf8");
 
-function colorVariable(name) {
-  return css.match(new RegExp(`--${name}:\\s*(#[0-9a-fA-F]{6})`))?.[1];
+function tokens(selector) {
+  const block = css.split(selector + " {")[1].split("}")[0];
+  return Object.fromEntries([...block.matchAll(/--color-([\w-]+):\s*([^;]+);/g)]
+    .map(([, name, value]) => [name, value]));
 }
 
-function luminance(hex) {
-  const rgb = hex.slice(1).match(/.{2}/g).map((channel) => Number.parseInt(channel, 16) / 255);
+const light = tokens(":root");
+const dark = { ...light, ...tokens(':root[data-theme="dark"]') };
+
+function channels(hex) {
+  return hex.slice(1).match(/.{2}/g).map((channel) => Number.parseInt(channel, 16) / 255);
+}
+
+function overlay(background, foreground, opacity) {
+  const ink = channels(foreground);
+  return background.map((v, i) => v * (1 - opacity) + ink[i] * opacity);
+}
+
+function luminance(rgb) {
   const linear = rgb.map((value) => (value <= 0.04045 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4));
   return linear[0] * 0.2126 + linear[1] * 0.7152 + linear[2] * 0.0722;
 }
@@ -19,20 +32,32 @@ function contrast(first, second) {
   return (values[0] + 0.05) / (values[1] + 0.05);
 }
 
-describe("color tokens", () => {
-  const surface = colorVariable("color-surface");
+for (const [theme, colors] of Object.entries({ light, dark })) {
+  const surface = channels(colors.surface);
+  const grid = overlay(surface, colors.text, 0.045);
+  const glow = overlay(grid, colors.glow, 0.14);
+  const raised = channels(colors["surface-raised"]);
 
-  it.each([
-    ["primary text", colorVariable("color-text"), 4.5],
-    ["muted text", colorVariable("color-text-muted"), 4.5],
-    ["tertiary links", colorVariable("color-tertiary"), 4.5],
-    ["focus indicator", colorVariable("color-focus"), 3],
-  ])("keeps %s at the required contrast", (_label, foreground, minimum) => {
-    expect(contrast(foreground, surface)).toBeGreaterThanOrEqual(minimum);
+  describe(theme + " palette", () => {
+    it.each(["text", "copy", "text-muted", "tertiary", "control-border", "focus"])(
+      "keeps %s readable on the surface, fields and brightest glow over the grid", (name) => {
+        const token = colors[name].replace(/^var\(--color-(.+)\)$/, (_, ref) => colors[ref]);
+        const minimum = ["focus", "control-border"].includes(name) ? 3 : 4.5;
+        for (const background of [surface, raised, glow]) {
+          expect(contrast(channels(token), background)).toBeGreaterThanOrEqual(minimum);
+        }
+      });
   });
+}
 
-  it("keeps terminal text readable", () => {
-    expect(contrast(colorVariable("color-terminal-text"), colorVariable("color-terminal"))).toBeGreaterThanOrEqual(4.5);
-    expect(contrast(colorVariable("color-terminal-muted"), colorVariable("color-terminal"))).toBeGreaterThanOrEqual(4.5);
-  });
+it("keeps terminal text readable", () => {
+  for (const name of ["terminal-text", "terminal-muted"]) {
+    expect(contrast(channels(light[name]), channels(light.terminal))).toBeGreaterThanOrEqual(4.5);
+  }
+});
+
+it("keeps highlighted code legible on dark blocks", () => {
+  for (const name of ["code-keyword", "code-string", "text-muted", "tertiary"]) {
+    expect(contrast(channels(dark[name]), channels(dark["surface-raised"]))).toBeGreaterThanOrEqual(4.5);
+  }
 });

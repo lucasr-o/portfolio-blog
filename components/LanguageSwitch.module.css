@@ -22,13 +22,8 @@
   font-size: 0.82rem;
   font-weight: 700;
   text-decoration: none;
-  transition: background-color 160ms ease, color 160ms ease;
 }
 
-.switch a:hover { background: color-mix(in srgb, var(--color-tertiary) 11%, white); color: var(--color-tertiary); }
-.switch a[aria-current="page"] { background: var(--color-text); color: white; }
+.switch a:hover { background: color-mix(in srgb, var(--color-tertiary) 11%, var(--color-surface-raised)); color: var(--color-tertiary); }
+.switch a[aria-current="page"] { background: var(--color-text); color: var(--color-surface-raised); }
 .switch a:focus-visible { outline: 2px solid var(--color-tertiary); outline-offset: 2px; }
-
-@media (prefers-reduced-motion: reduce) {
-  .switch a { transition: none; }
-}

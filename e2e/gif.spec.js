@@ -17,6 +17,9 @@ test("keeps mobile and reduced-motion loads poster-first until explicit playback
   const image = page.getByRole("img", { name: "Animação de teste" });
   const play = page.getByRole("button", { name: "Reproduzir animação" });
   await expect(play).toBeVisible();
+  await page.getByRole("switch").click();
+  await expect(page.getByRole("switch")).toBeChecked();
+  await expect(play).toHaveCSS("background-color", "rgb(32, 34, 35)");
   await expect(image).toHaveAttribute("src", /\.png$/);
   await expect(image).toHaveAttribute("loading", "lazy");
   await expect(image).toHaveAttribute("width", "640");

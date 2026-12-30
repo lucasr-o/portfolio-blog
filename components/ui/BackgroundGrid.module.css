@@ -5,24 +5,32 @@
   min-height: 100svh;
   pointer-events: none;
   background-color: var(--color-surface);
+}
+
+/* Apply the opacity once so crossings are as light as the grid lines. */
+.background::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  opacity: 0.045;
   background-image:
-    linear-gradient(to right, rgba(17, 17, 15, 0.045) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(17, 17, 15, 0.045) 1px, transparent 1px);
+    linear-gradient(to right, var(--color-text) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--color-text) 1px, transparent 1px);
   background-size: 6rem 4rem;
 }
 
 .glow {
   position: absolute;
   inset: 0;
-  background: radial-gradient(circle 50rem at 100% 12.5rem, rgba(7, 89, 183, 0.14), transparent 70%);
+  background: radial-gradient(circle 50rem at 100% 12.5rem, color-mix(in srgb, var(--color-glow) 14%, transparent), transparent 70%);
 }
 
 @media (max-width: 46rem) {
-  .background {
+  .background::before {
     background-size: 3rem 3rem;
   }
 
   .glow {
-    background: radial-gradient(circle 30rem at 100% 8rem, rgba(7, 89, 183, 0.12), transparent 72%);
+    background: radial-gradient(circle 30rem at 100% 8rem, color-mix(in srgb, var(--color-glow) 12%, transparent), transparent 72%);
   }
 }

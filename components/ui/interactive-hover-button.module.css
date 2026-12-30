@@ -17,9 +17,7 @@
   text-align: center;
   text-decoration: none;
   touch-action: manipulation;
-  transition:
-    border-color var(--motion-medium),
-    box-shadow var(--motion-medium);
+  transition: box-shadow var(--motion-medium);
 }
 
 .restingText {
@@ -39,7 +37,7 @@
   align-items: center;
   justify-content: center;
   gap: 0.45rem;
-  color: white;
+  color: var(--color-surface-raised);
   opacity: 0;
   transform: translateX(2rem);
   transition:
@@ -73,7 +71,7 @@
 .root:focus-visible {
   border-color: var(--color-tertiary);
   color: var(--color-text);
-  box-shadow: 0 0.3rem 1rem rgb(7 89 183 / 16%);
+  box-shadow: 0 0.3rem 1rem color-mix(in srgb, var(--color-tertiary) 16%, transparent);
 }
 
 .root:hover .restingText,

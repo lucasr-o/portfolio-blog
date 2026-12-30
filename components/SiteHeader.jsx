@@ -1,5 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
+import ThemeSwitch from "@/components/ThemeSwitch";
 import { InteractiveHoverButton } from "@/components/ui/interactive-hover-button";
 import styles from "./SiteHeader.module.css";
 
@@ -42,8 +43,11 @@ export default function SiteHeader({ locale = "en", blog = false }) {
               </span>
             ))}
           </div>
-          <div className={styles.desktopContact}>
-            <InteractiveHoverButton href="/#contact" text={contact} />
+          <div className={styles.actions}>
+            <ThemeSwitch locale={locale} />
+            <div className={styles.desktopContact}>
+              <InteractiveHoverButton href="/#contact" text={contact} />
+            </div>
           </div>
         </nav>
       </div>

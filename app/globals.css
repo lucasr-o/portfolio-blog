@@ -1,14 +1,18 @@
 :root {
+  color-scheme: light;
   --color-surface: #fbfaf7;
   --color-surface-raised: #ffffff;
   --color-text: #11110f;
+  --color-copy: #42423e;
   --color-text-muted: #5e5e58;
   --color-border: #c9c8c0;
+  --color-control-border: #797973;
   --color-tertiary: #0759b7;
+  --color-glow: #0759b7;
   --color-terminal: #10120f;
   --color-terminal-text: #f4f5ef;
   --color-terminal-muted: #b9bdb2;
-  --color-focus: #0759b7;
+  --color-focus: var(--color-tertiary);
   --font-sans: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   --font-mono: "SFMono-Regular", Consolas, "Liberation Mono", monospace;
   --space-1: 0.25rem;
@@ -27,6 +31,26 @@
   --motion-fast: 160ms;
   --motion-touch: 120ms;
   --motion-medium: 320ms;
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --color-surface: #151616;
+  --color-surface-raised: #202223;
+  --color-text: #f2f1ed;
+  --color-copy: #d6d7d3;
+  --color-text-muted: #b9bbb8;
+  --color-border: #454849;
+  --color-control-border: #81868f;
+  --color-tertiary: #89beff;
+  --color-glow: #458bdf;
+  --color-terminal-border: #545953;
+  --color-article-copy: #e0e1dd;
+  --color-code-inline: #2e3236;
+  --color-code-block: var(--color-surface-raised);
+  --color-code-keyword: #d6b3ff;
+  --color-code-string: #97e4bf;
+  --color-code-comment: var(--color-text-muted);
 }
 
 * {
@@ -64,22 +88,18 @@ a:hover {
   -webkit-box-decoration-break: clone;
   box-decoration-break: clone;
   border-radius: 0.2rem;
-  transition:
-    color var(--motion-touch) ease-out,
-    background-color var(--motion-touch) ease-out,
-    border-color var(--motion-touch) ease-out,
-    box-shadow var(--motion-touch) ease-out,
-    transform var(--motion-touch) ease-out;
+  /* Text and surfaces switch palette together, including during a theme change. */
+  transition: box-shadow var(--motion-touch) ease-out, transform var(--motion-touch) ease-out;
 }
 
 :where(.touch-feedback:hover, .touch-feedback:focus-visible) {
-  background-color: rgb(7 89 183 / 7%);
+  background-color: color-mix(in srgb, var(--color-tertiary) 7%, transparent);
   color: var(--color-tertiary);
-  box-shadow: 0 0 0 0.18rem rgb(7 89 183 / 7%);
+  box-shadow: 0 0 0 0.18rem color-mix(in srgb, var(--color-tertiary) 7%, transparent);
 }
 
 :where(.touch-feedback:active) {
-  background-color: rgb(7 89 183 / 13%);
+  background-color: color-mix(in srgb, var(--color-tertiary) 13%, transparent);
   color: var(--color-tertiary);
   transform: translateY(1px) scale(0.99);
 }

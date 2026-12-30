@@ -11,25 +11,25 @@
 .body > p:first-child { font-size: 1.22em; line-height: 1.55; }
 .body h2 { margin-top: var(--space-7); margin-bottom: var(--space-4); font-size: clamp(1.8rem, 4vw, 2.6rem); }
 .body h3 { margin-top: var(--space-6); }
-.body p { max-width: var(--measure); color: #2e2e2a; }
+.body p { max-width: var(--measure); color: var(--color-article-copy, #2e2e2a); }
 .body li + li { margin-top: 0.4rem; }
 .body a { color: var(--color-tertiary); text-decoration: underline; text-underline-offset: 0.18em; }
 .body blockquote { margin-inline: 0; padding: 0.3rem 1.25rem; border-left: 3px solid var(--color-border); }
-.body code { font-family: var(--font-mono); font-size: 0.85em; background: #eeede9; border-radius: 0.2rem; padding: 0.15em 0.3em; overflow-wrap: anywhere; }
-.body pre { max-width: 100%; overflow-x: auto; padding: 1.25rem; background: #f0efec; border: 1px solid var(--color-border); border-radius: 0.4rem; line-height: 1.65; }
+.body code { font-family: var(--font-mono); font-size: 0.85em; background: var(--color-code-inline, #eeede9); border-radius: 0.2rem; padding: 0.15em 0.3em; overflow-wrap: anywhere; }
+.body pre { max-width: 100%; overflow-x: auto; padding: 1.25rem; background: var(--color-code-block, #f0efec); border: 1px solid var(--color-border); border-radius: 0.4rem; line-height: 1.65; }
 .body pre code { background: none; padding: 0; overflow-wrap: normal; }
-.body :global(.hljs-keyword), .body :global(.hljs-literal), .body :global(.hljs-selector-tag) { color: #65419b; }
-.body :global(.hljs-string), .body :global(.hljs-attr) { color: #176446; }
-.body :global(.hljs-comment), .body :global(.hljs-quote) { color: #5c605c; }
-.body :global(.hljs-number), .body :global(.hljs-title) { color: #0759b7; }
+.body :global(.hljs-keyword), .body :global(.hljs-literal), .body :global(.hljs-selector-tag) { color: var(--color-code-keyword, #65419b); }
+.body :global(.hljs-string), .body :global(.hljs-attr) { color: var(--color-code-string, #176446); }
+.body :global(.hljs-comment), .body :global(.hljs-quote) { color: var(--color-code-comment, #5c605c); }
+.body :global(.hljs-number), .body :global(.hljs-title) { color: var(--color-tertiary); }
 .tableScroll { overflow-x: auto; max-width: 100%; margin-block: var(--space-5); }
 .tableScroll table { border-collapse: collapse; width: 100%; }
 .tableScroll th, .tableScroll td { text-align: left; padding: 0.7rem; border-bottom: 1px solid var(--color-border); }
-.tableScroll th { background: #f0efec; }
+.tableScroll th { background: var(--color-code-block, #f0efec); }
 .image { display: block; width: auto; max-width: 100%; max-height: 36rem; object-fit: contain; height: auto; margin-inline: auto; background: #fff; }
 .gifFigure { display: grid; justify-items: center; gap: 0.6rem; margin: var(--space-5) 0; }
 .gifFigure figcaption { width: 100%; max-width: var(--measure); text-align: right; }
-.gifToggle { padding: 0.4rem 0.75rem; border: 1px solid var(--color-border); border-radius: 999px; background: #fff; color: var(--color-text); cursor: pointer; font: inherit; font-size: 0.78rem; }
+.gifToggle { padding: 0.4rem 0.75rem; border: 1px solid var(--color-control-border, #797973); border-radius: 999px; background: var(--color-surface-raised, #fff); color: var(--color-text); cursor: pointer; font: inherit; font-size: 0.78rem; }
 .gifToggle:hover, .gifToggle:focus-visible { border-color: var(--color-tertiary); box-shadow: 0 0 0 2px color-mix(in srgb, var(--color-tertiary) 18%, transparent); }
 .cover { margin-top: var(--space-6); }
 .outline { border-left: 3px solid var(--color-tertiary); margin-top: var(--space-5); padding-left: var(--space-4); font-size: 0.95rem; }

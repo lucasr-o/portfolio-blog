@@ -18,12 +18,12 @@
   min-height: 2.875rem;
   border: 1px solid var(--color-text);
   border-radius: 999px;
-  background: white;
+  background: white; color: #11110f;
   font-size: 0.88rem;
   font-weight: 700;
   text-decoration: none;
 }
-.actions .primary { color: white; background: var(--color-text); }
-.actions a:hover { border-color: var(--color-tertiary); }
-.actions .primary:hover { background: var(--color-tertiary); }
+.actions .primary { color: white; background: #11110f; }
+.actions a:hover { border-color: var(--color-tertiary); text-decoration: underline; }
+.actions .primary:hover { background: var(--color-tertiary); color: var(--color-surface-raised); }
 .back { display: inline-block; padding-block: 0.65rem; margin-top: 0.7rem; color: var(--color-tertiary); font-weight: 650; }
