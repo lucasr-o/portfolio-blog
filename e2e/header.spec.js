@@ -21,20 +21,25 @@ for (const path of ["/", "/pt/blog/"]) {
       await expect(about).toHaveAttribute("href", "/#about");
       await expect(contact).toHaveAttribute("href", "/#contact");
       await expect(toggle).toBeVisible();
-      const track = await toggle.boundingBox();
+      const toggleBox = await toggle.boundingBox();
+      const contactBox = await contact.boundingBox();
+      const track = await toggle.locator(":scope > span").boundingBox();
+      const face = await contact.locator(":scope > span").boundingBox();
       const lastLink = await about.boundingBox();
-      expect(track).toMatchObject({ width: 56, height: 44 });
-      expect(track.x).toBeGreaterThan(lastLink.x + lastLink.width);
-      expect(Math.abs(lastLink.y - track.y)).toBeLessThanOrEqual(2);
+      expect(toggleBox).toMatchObject({ width: 56, height: 44 });
+      expect(contactBox.height).toBeGreaterThanOrEqual(44);
+      expect(track.height).toBe(30);
+      expect(face.height).toBe(track.height);
+      expect(toggleBox.x).toBeGreaterThan(lastLink.x + lastLink.width);
+      expect(Math.abs(lastLink.y - toggleBox.y)).toBeLessThanOrEqual(2);
 
       if (width <= 640) {
-        const [brandBox, contactBox, navBox] = await Promise.all([
-          brand.boundingBox(), contact.boundingBox(), primary.boundingBox(),
-        ]);
+        const [brandBox, navBox] = await Promise.all([brand.boundingBox(), primary.boundingBox()]);
         expect(Math.abs((brandBox.y + brandBox.height / 2) - (contactBox.y + contactBox.height / 2))).toBeLessThanOrEqual(2);
         expect(navBox.y).toBeGreaterThan(brandBox.y + brandBox.height);
       } else {
-        expect((await contact.boundingBox()).x).toBeGreaterThan(track.x + track.width);
+        expect(contactBox.x).toBeGreaterThan(toggleBox.x + toggleBox.width);
+        expect(face.y).toBe(track.y);
       }
 
       const expectedOrder = width <= 640

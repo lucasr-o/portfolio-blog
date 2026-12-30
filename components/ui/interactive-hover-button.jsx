@@ -10,14 +10,14 @@ export function InteractiveHoverButton({
 }) {
   const classes = [styles.root, className].filter(Boolean).join(" ");
   const content = (
-    <>
+    <span className={styles.face}>
       <span className={styles.restingText}>{text}</span>
       <span className={styles.hoverContent} aria-hidden="true">
         <span>{text}</span>
         <ArrowRight className={styles.icon} aria-hidden="true" strokeWidth={2} />
       </span>
       <span className={styles.accent} aria-hidden="true" />
-    </>
+    </span>
   );
 
   // Native fragment navigation moves both the viewport and keyboard focus.
