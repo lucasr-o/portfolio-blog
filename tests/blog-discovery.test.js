@@ -51,6 +51,15 @@ describe("safe full-text search", () => {
     expect(searchHref("en", "a & b", 2)).toBe("/blog/?q=a+%26+b&page=2");
   });
 
+  it("explains matches outside the short preview without leaking Markdown syntax", () => {
+    const article = post("review", "## Exame\n\n![Configuração local](/media/review/src.png)");
+    article.summary = "Minha experiência com o exame. " + "Outros detalhes sobre os estudos. ".repeat(5);
+    const index = buildSearchIndex([article], "pt-BR");
+    expect(searchPosts(index, "estudos")[0].excerpt).toContain("estudos");
+    expect(searchPosts(index, "configuracao")[0].excerpt).toBe("Configuração local");
+    expect(searchPosts(index, "exame")[0].excerpt).toBeUndefined();
+  });
+
   it("stops publication when a locale index exceeds its reviewed size budget", async () => {
     const directory = await mkdtemp(path.join(tmpdir(), "blog-search-budget-"));
     try {

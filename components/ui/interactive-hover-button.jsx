@@ -20,6 +20,11 @@ export function InteractiveHoverButton({
     </>
   );
 
+  // Native fragment navigation moves both the viewport and keyboard focus.
+  if (href?.startsWith("/#")) {
+    return <a className={classes} href={href} {...props}>{content}</a>;
+  }
+
   if (href) {
     return (
       <Link className={classes} href={href} {...props}>

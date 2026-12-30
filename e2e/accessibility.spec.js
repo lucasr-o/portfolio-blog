@@ -22,7 +22,7 @@ for (const route of routes) {
     expect(unnamedLinks).toBe(0);
 
     const results = await new AxeBuilder({ page }).analyze();
-    const severeViolations = results.violations.filter((violation) => ["serious", "critical"].includes(violation.impact));
+    const severeViolations = results.violations.filter((violation) => violation.id === "heading-order" || ["serious", "critical"].includes(violation.impact));
     expect(severeViolations).toEqual([]);
   });
 }

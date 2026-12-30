@@ -13,19 +13,28 @@ export function normalizeSearchQuery(value) {
 
 export function searchTerms(value) {
   if (typeof value !== "string") return [];
-  return [...new Set((value.normalize("NFKD").replace(/\p{M}/gu, "").toLowerCase().match(WORDS) ?? [])
-    .filter((term) => term.length <= 64))].slice(0, MAX_SEARCH_TERMS);
+  return allDocumentTerms(value).slice(0, MAX_SEARCH_TERMS);
+}
+
+export function previewSummary(summary) {
+  return summary.length <= 155 ? summary : summary.split(/(?<=[.!?])\s+(?=\p{Lu})/u, 1)[0];
 }
 
 export function buildSearchIndex(posts, locale) {
   const terms = new Map();
   const entries = posts.map((post, index) => {
-    for (const term of allDocumentTerms([post.title, post.summary, ...post.tags, post.body].join(" "))) {
+    // Keep link labels and image descriptions in snippets, without their URLs.
+    const text = post.body.replace(/!?\[([^\]]*)\]\([^)]*\)/gu, "$1")
+      .replace(/^#{1,6}\s+/gmu, "").replace(/\*\*|~~|`/gu, "")
+      .split(/\n\s*\n/u).map((block) => block.replace(/\s+/gu, " ").trim()).filter(Boolean).join("\n");
+    for (const term of allDocumentTerms([post.title, post.summary, ...post.tags, text].join(" "))) {
       if (!terms.has(term)) terms.set(term, []);
       terms.get(term).push(index);
     }
     return {
       slug: post.slug,
+      // Only the on-demand locale index contains searchable text, never the archive HTML.
+      text,
       title: post.title,
       summary: post.summary,
       tags: post.tags,
@@ -41,6 +50,24 @@ export function buildSearchIndex(posts, locale) {
 function allDocumentTerms(value) {
   return [...new Set((value.normalize("NFKD").replace(/\p{M}/gu, "").toLowerCase().match(WORDS) ?? [])
     .filter((term) => term.length <= 64))];
+}
+
+function matchingExcerpt(post, terms) {
+  const summary = previewSummary(post.summary);
+  const preview = allDocumentTerms([post.title, summary, ...post.tags].join(" "));
+  const missing = terms.filter((term) => !preview.some((word) => word === term || (term.length >= 3 && word.startsWith(term))));
+  if (!missing.length) return;
+  const paragraphs = [post.summary.slice(summary.length).trim(), ...(post.text ?? "").split("\n")];
+  for (const text of paragraphs) {
+    for (const match of text.matchAll(WORDS)) {
+      const [word] = searchTerms(match[0]);
+      if (!missing.some((term) => word === term || (term.length >= 3 && word?.startsWith(term)))) continue;
+      if (text.length <= 200) return text;
+      const start = text.lastIndexOf(" ", Math.max(0, match.index - 65)) + 1;
+      const end = text.indexOf(" ", match.index + match[0].length + 95);
+      return (start ? "…" : "") + text.slice(start, end < 0 ? undefined : end) + (end < 0 ? "" : "…");
+    }
+  }
 }
 
 export function searchPosts(index, query) {
@@ -67,7 +94,8 @@ export function searchPosts(index, query) {
   }
   return [...matches].sort((a, b) => a - b).map((postIndex) => index.posts[postIndex])
     .filter((post) => post && /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(post.slug) &&
-      articlePath(post, index.locale).startsWith(blogPath(index.locale)));
+      articlePath(post, index.locale).startsWith(blogPath(index.locale)))
+    .map((post) => ({ ...post, excerpt: matchingExcerpt(post, requested) }));
 }
 
 export function searchPage(value, totalMatches) {

@@ -12,7 +12,7 @@ async function expectNoHorizontalOverflow(page) {
 
 test("connects home anchors, latest writing, blog, and article navigation", async ({ page }) => {
   await page.goto("/");
-  await page.getByRole("link", { name: "View my work" }).click();
+  await page.getByRole("link", { name: "See experience" }).click();
   await expect(page).toHaveURL(/\/#work$/);
   await expect(page.locator("#work")).toBeInViewport();
 
@@ -84,8 +84,8 @@ test("offers a readable recovery path for an unknown page", async ({ page }) => 
 
   await page.setViewportSize({ width: 320, height: 760 });
   await expectNoHorizontalOverflow(page);
-  await page.locator("footer").scrollIntoViewIfNeeded();
-  await expect(page.locator("footer")).toBeVisible();
+  await page.getByRole("contentinfo").scrollIntoViewIfNeeded();
+  await expect(page.getByRole("contentinfo")).toBeVisible();
 
   await page.getByRole("link", { name: "Back to home" }).click();
   await expect(page).toHaveURL(/\/$/);
@@ -97,11 +97,11 @@ for (const viewport of [
 ]) {
   test(`keeps all routes readable without clipping at ${viewport.label}`, async ({ page }) => {
     await page.setViewportSize({ width: viewport.width, height: viewport.height });
-    for (const route of ["/", "/blog/", postPath]) {
+    for (const route of ["/", "/blog/", postPath, "/pt/blog/", "/pt/blog/review-cwes/"]) {
       await page.goto(route);
       await expectNoHorizontalOverflow(page);
-      await page.locator("footer").scrollIntoViewIfNeeded();
-      await expect(page.locator("footer")).toBeVisible();
+      await page.getByRole("contentinfo").scrollIntoViewIfNeeded();
+      await expect(page.getByRole("contentinfo")).toBeVisible();
     }
 
     await page.goto(postPath);
@@ -132,22 +132,12 @@ test("reserves terminal space while the one-shot animation completes", async ({ 
   expect(layoutShiftScore).toBeLessThan(0.1);
 });
 
-test("sets the terminal reveal state before hydration without a sharp-to-blurred flash", async ({ page }) => {
+test("all sections remain sharp even before hydration", async ({ page }) => {
   await page.route("**/_next/static/**/*.js", (route) => route.abort());
   await page.goto("/");
-
-  await expect(page.locator("html")).toHaveAttribute("data-scroll-reveal", "enabled");
-  await expect(page.locator("[class*=terminalWrap]")).toHaveCSS("filter", "blur(4px)");
-});
-
-test("uses CSS-only progressive reveal motion", async ({ page }) => {
-  await page.goto("/blog/");
-  const animation = await page.locator(".reveal-on-load").evaluate((element) => {
-    const style = getComputedStyle(element);
-    return { name: style.animationName, duration: style.animationDuration };
-  });
-  expect(animation.name).toContain("fade-in-rise");
-  expect(animation.duration).toBe("1.2s");
+  for (const selector of ["[class*=terminalWrap]", "#work li", "#about", "#contact"]) {
+    await expect(page.locator(selector).first()).toHaveCSS("filter", "none");
+  }
 });
 
 test("keeps the individual article free from reveal motion", async ({ page }) => {
@@ -155,20 +145,29 @@ test("keeps the individual article free from reveal motion", async ({ page }) =>
   await expect(page.locator("article .reveal-on-load, article .reveal-on-scroll")).toHaveCount(0);
 });
 
-test("reveals home content as individual items enter the viewport", async ({ page }) => {
-  await page.goto("/");
+test("the first post is readable without scrolling on a small phone", async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 667 });
+  for (const path of ["/pt/blog/", "/blog/"]) {
+    await page.goto(path);
+    await expect(page.locator("article h3")).toBeInViewport({ ratio: 1 });
+    await expect(page.getByRole("link", { name: /Ler artigo|Read article/ })).toBeInViewport({ ratio: 1 });
+  }
+});
 
-  expect(await page.locator("#work ol > li.reveal-on-scroll").count()).toBeGreaterThan(1);
-  expect(await page.locator("ul[class*=simpleList] > li.reveal-on-scroll").count()).toBeGreaterThan(1);
-  expect(await page.locator("ul[class*=credentialList] > li.reveal-on-scroll").count()).toBeGreaterThan(1);
-  await expect(page.locator("#contact > .reveal-on-scroll")).toHaveCount(1);
-
-  const target = page.locator("#work ol > li.reveal-on-scroll").nth(2);
-  await expect(page.locator("html")).toHaveAttribute("data-scroll-reveal", "enabled");
-  await expect(target).toHaveCSS("filter", "blur(4px)");
-  await target.scrollIntoViewIfNeeded();
-  await expect(target).toHaveClass(/is-visible/);
-  await expect(target).toHaveCSS("filter", "none", { timeout: 2_500 });
+test("fragment navigation transfers keyboard focus, including from the blog", async ({ page }) => {
+  for (const [path, label, hash] of [
+    ["/", "Work", "#work"], ["/", "About", "#about"], ["/", "See experience", "#work"],
+    ["/", "Contact", "#contact"], ["/pt/blog/", "Contato", "#contact"],
+  ]) {
+    await page.goto(path);
+    await page.getByRole("link", { name: label, exact: true }).focus();
+    await page.keyboard.press("Enter");
+    await expect(page.locator(hash)).toBeFocused();
+    if (hash === "#contact") {
+      await page.keyboard.press("Tab");
+      await expect(page.getByRole("link", { name: "contato@lucas-reis.com" })).toBeFocused();
+    }
+  }
 });
 
 test("shows organization marks and the supplied portrait without replacing text labels", async ({ page }) => {
@@ -249,3 +248,33 @@ test("keeps credential content aligned when a date is absent", async ({ page }) 
 
   expect(Math.max(...contentOffsets) - Math.min(...contentOffsets)).toBeLessThanOrEqual(1);
 });
+
+for (const [path, question, email, back] of [
+  ["/pt/blog/", "Ficou com alguma dúvida?", "Enviar e-mail", "Voltar aos artigos em português"],
+  ["/blog/", "Have any questions?", "Send email", "Back to articles in English"],
+]) {
+  test(`article signature, outline and locale continuity on ${path}`, async ({ page }) => {
+    await page.setViewportSize({ width: 320, height: 760 });
+    await page.goto(path + "review-cwes/");
+    const signature = page.locator("article footer");
+    await expect(signature.getByRole("heading", { name: question })).toBeVisible();
+    await expect(signature).not.toContainText("Se você está decidindo");
+    const linkedin = signature.getByRole("link", { name: "LinkedIn" });
+    const mail = signature.getByRole("link", { name: email });
+    await expect(linkedin).toHaveAttribute("href", "https://www.linkedin.com/in/lucas-reis-o");
+    await expect(mail).toHaveAttribute("href", "mailto:contato@lucas-reis.com");
+    await expect(linkedin).toHaveCSS("background-color", "rgb(17, 17, 15)");
+    await expect(mail).toHaveCSS("background-color", "rgb(255, 255, 255)");
+    expect((await linkedin.boundingBox()).x).toBeLessThan((await mail.boundingBox()).x);
+    await expect(signature.getByRole("link", { name: back })).toHaveAttribute("href", path);
+    for (const region of ["banner", "contentinfo"]) {
+      await expect(page.getByRole(region).getByRole("link", { name: "Blog", exact: true })).toHaveAttribute("href", path);
+    }
+    const firstSection = page.locator('article nav a[href^="#"]').first();
+    const hash = await firstSection.getAttribute("href");
+    await firstSection.click();
+    await expect(page.locator(hash)).toBeFocused();
+    await expect(page.locator(hash)).toBeInViewport();
+    await expectNoHorizontalOverflow(page);
+  });
+}

@@ -12,12 +12,30 @@ test("keeps search data lazy and finds body-only terms from a shared URL", async
   await page.getByRole("button", { name: "Search", exact: true }).click();
   await expect(page).toHaveURL(/\/blog\/\?q=voucher$/);
   await expect(page.getByRole("region", { name: "Search results" }).getByRole("link", { name: "Review CWES" })).toBeVisible();
+  const results = page.getByRole("region", { name: "Search results" });
+  await expect(results.getByRole("heading", { level: 2 })).toContainText("1 result");
+  await expect(results.locator("article p")).toContainText(/voucher/i);
   expect(searchRequests).toHaveLength(1);
   await page.reload();
   await expect(page.getByRole("region", { name: "Search results" }).getByRole("link", { name: "Review CWES" })).toBeVisible();
   await page.getByRole("link", { name: "Clear search" }).click();
   await expect(page).toHaveURL(/\/blog\/$/);
   await expect(page.getByRole("region", { name: "Recent posts" })).toBeVisible();
+});
+
+test("shows the matching paragraph in Portuguese, apart from the next image", async ({ page }) => {
+  await page.goto("/pt/blog/?q=sysreptor");
+  const snippet = page.getByRole("region", { name: "Resultados da pesquisa" }).locator("article p");
+  await expect(snippet).toContainText("SysReptor localmente.");
+  await expect(snippet).not.toContainText("funcionando de forma local");
+});
+
+test("keeps the archive readable without an inert search box when scripts are off", async ({ browser }) => {
+  const page = await browser.newPage({ javaScriptEnabled: false });
+  await page.goto("/pt/blog/?q=sysreptor");
+  await expect(page.locator("form[role=search]")).toBeHidden();
+  await expect(page.getByRole("link", { name: "Ler artigo" })).toBeVisible();
+  await page.close();
 });
 
 test("distinguishes no result from index failure and supports retry", async ({ page }) => {

@@ -36,7 +36,7 @@
 html {
   background: var(--color-surface);
   scroll-behavior: smooth;
-  scroll-padding-top: 6rem;
+  scroll-padding-top: 0.75rem;
 }
 
 body {
@@ -165,43 +165,12 @@ h3 {
 }
 
 @keyframes fade-in-rise {
-  from {
-    clip-path: inset(0 0 100% 0);
-    transform: translateY(1rem);
-  }
-
-  to {
-    clip-path: inset(0);
-    transform: translateY(0);
-  }
+  from { opacity: 0.6; transform: translateY(0.4rem); }
+  to { opacity: 1; transform: none; }
 }
-
-.reveal-on-load {
-  animation: fade-in-rise 1200ms cubic-bezier(0.22, 1, 0.36, 1) both;
+@media (prefers-reduced-motion: no-preference) {
+  .reveal-on-load { animation: fade-in-rise 280ms ease-out; }
 }
-
-.reveal-on-scroll {
-  filter: none;
-  transform: translateY(0);
-}
-
-html[data-scroll-reveal="enabled"] .reveal-on-scroll {
-  filter: blur(4px);
-  transform: translateY(3rem);
-}
-
-html[data-scroll-reveal="enabled"] .reveal-on-scroll.reveal-can-animate {
-  transition:
-    filter 1200ms cubic-bezier(0.22, 1, 0.36, 1),
-    transform 1200ms cubic-bezier(0.22, 1, 0.36, 1);
-  will-change: filter, transform;
-}
-
-html[data-scroll-reveal="enabled"] .reveal-on-scroll.is-visible {
-  filter: none;
-  transform: translateY(0);
-}
-
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
@@ -213,15 +182,5 @@ html[data-scroll-reveal="enabled"] .reveal-on-scroll.is-visible {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
-  }
-
-  .reveal-on-load,
-  .reveal-on-scroll {
-    animation: none !important;
-    transition: none !important;
-    clip-path: none !important;
-    filter: none !important;
-    opacity: 1 !important;
-    transform: none !important;
   }
 }

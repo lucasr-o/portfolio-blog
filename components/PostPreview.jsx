@@ -1,16 +1,15 @@
 import Link from "next/link";
 import { formatPostDate } from "@portfolio/blog-content/format";
+import { previewSummary } from "@portfolio/blog-content/search";
 import { articlePath, blogCopy } from "@portfolio/blog-content/locale";
 import styles from "./PostPreview.module.css";
 
-export default function PostPreview({ post, featured = false, variant = "card", headingLevel = 2 }) {
+export default function PostPreview({ post, featured = false, variant, headingLevel = 2 }) {
   const Heading = headingLevel === 3 ? "h3" : "h2";
   const locale = post.locale ?? "en";
   const copy = blogCopy(locale);
   const className = [
     styles.card,
-    featured ? styles.featured : null,
-    variant === "minimal" ? styles.minimal : null,
     variant === "home" ? styles.homeFeature : null,
   ].filter(Boolean).join(" ");
 
@@ -24,7 +23,7 @@ export default function PostPreview({ post, featured = false, variant = "card", 
         </div>
       </div>
       <Heading className={styles.title}><Link href={articlePath(post, locale)}>{post.title}</Link></Heading>
-      <p>{post.summary}</p>
+      <p>{post.excerpt ?? previewSummary(post.summary)}</p>
       {post.tags.length > 0 && <ul className={styles.tags} aria-label={copy.topics}>{post.tags.map((tag) => <li key={tag}>{tag}</li>)}</ul>}
       <Link className={styles.readLink} href={articlePath(post, locale)}>{copy.readArticle} <span aria-hidden="true">→</span></Link>
     </article>

@@ -22,5 +22,14 @@
 .output { padding-left: 1.5rem; color: var(--color-terminal-muted); }
 .cursor { display: inline-block; width: 0.55em; height: 1em; margin-left: 0.12em; vertical-align: -0.14em; background: #69aef5; animation: blink 1s steps(1, end) infinite; }
 @keyframes blink { 50% { opacity: 0; } }
-@media (max-width: 36rem) { .window { min-height: 33rem; } .chrome { padding-inline: 0.85rem; } .trafficLights { gap: 0.38rem; } .trafficLight { width: 0.68rem; height: 0.68rem; } .windowTitle { font-size: 0.66rem; } .chromeSpacer { width: 3.56rem; } .body { padding-inline: 1rem; } .promptUser { display: none; } .output { padding-left: 1rem; } }
+.compact { display: none; }
+@media (max-width: 40rem) {
+  .window { min-height: 0; box-shadow: none; border-radius: 0.65rem; }
+  .chrome, .body, .fullCaption, .figure[data-enhanced="true"] .animatedTranscript { display: none; }
+  .compact { display: block; padding: 1rem; }
+  .compact div { display: flex; flex-wrap: wrap; gap: 0.5rem; justify-content: space-between; border-bottom: 1px solid #353d3a; padding-bottom: 0.7rem; margin-bottom: 0.75rem; font-size: 0.8rem; }
+  .compact div span { color: #b9bdb2; }
+  .compact p { font: 0.82rem/1.6 var(--font-mono); white-space: pre-wrap; margin: 0; }
+  .compact .promptUser { color: #85c0ff; }
+}
 @media (prefers-reduced-motion: reduce) { .cursor { animation: none; } }

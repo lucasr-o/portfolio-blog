@@ -1,3 +1,4 @@
+import { shareImage } from "@/lib/site-metadata";
 import { notFound } from "next/navigation";
 import BlogIndex from "@/components/BlogIndex";
 import { getPublicContent } from "@/lib/public-content";
@@ -18,7 +19,8 @@ export async function generateMetadata({ params }) {
   if (!page) return {};
   const path = blogPagePath("pt-BR", page);
   return { title: `Artigos — página ${page}`, description: `Explore a página ${page} dos artigos de Lucas Reis sobre segurança, tecnologia e outros assuntos.`,
-    alternates: { canonical: path }, openGraph: { title: `Artigos — página ${page} | Lucas Reis`,
+    alternates: { canonical: path }, openGraph: {
+    images: [shareImage("blog-pt.png", "Artigos | Lucas Reis")], title: `Artigos — página ${page} | Lucas Reis`,
       description: `Explore a página ${page} dos artigos de Lucas Reis.`, url: path, type: "website", locale: "pt_BR" } };
 }
 

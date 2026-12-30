@@ -2,7 +2,7 @@
 
 Static portfolio and blog for Lucas Reis, built with Next.js, React, and JavaScript.
 
-The public application exports static HTML and assets, with small client components for the terminal and scroll reveals. The separate Node-based CMS lives in `apps/cms`; it is never exported to S3. GitHub authoring, uploads and saved-revision previews work locally. Release automation and the isolated CMS container are implemented, but AWS and the Raspberry Pi have not been connected yet; the site is not live from this repository.
+The bilingual public site is exported as static HTML and served through CloudFront and S3. The independent Keystatic editor in `apps/cms` stores posts and media in GitHub. Public pages remain available when the editor is offline.
 
 ## Requirements
 
@@ -18,7 +18,7 @@ pnpm dev
 
 Open `http://localhost:3000`.
 
-In a second terminal, run `pnpm dev:cms` for the editorial service at `http://127.0.0.1:3001`. It binds to loopback for local development. Build it separately with `pnpm build:cms`, then run `pnpm start:cms`. The production container will use its own internal port; it must not expose a host port on the Pi.
+In a second terminal, run `NEXT_PUBLIC_CMS_EDITOR_V2=1 pnpm dev:cms` for the editorial service at `http://127.0.0.1:3001`. It binds to loopback for local development. Build it separately with `pnpm build:cms`, then run `pnpm start:cms`. The production container uses its own internal port; it must not expose a host port on the Pi.
 
 Open `/keystatic` on the CMS server. Development uses local files by default, so saves modify this checkout. Production always uses GitHub storage and requires a configured GitHub App; `.env.example` lists its variables, not working credentials. Never expose the development server through the Tunnel. Browser tests use a separate temporary content directory and port 3002.
 
@@ -31,7 +31,7 @@ Open `/keystatic` on the CMS server. Development uses local files by default, so
 - `content/posts/`: YAML article records with raw Markdown strings.
 - `content/media/`: original editorial uploads, outside the public directory.
 
-The CMS does not edit the portfolio. The existing Overleaf services and the old portfolio repository are outside this project's deployment scope.
+The CMS does not edit the portfolio. The Overleaf services and the old portfolio repository are separate deployments.
 
 ## Quality checks
 
@@ -76,33 +76,19 @@ The UI reads these records directly; do not duplicate resume content in page com
 
 ## Adding a blog post
 
-Read [the browser editor guide](docs/blog-editor.md) for writing, uploads, saved previews and session recovery, and [the editorial format guide](docs/editorial-content.md) for YAML/Markdown details. The checked-in example preserves the original article URL and adds Markdown demonstrations. Drafts and future articles are excluded from the site, **but remain readable in this public repository**.
+Follow the [Portuguese-first editor guide](docs/blog-editor-v2.md). Publish each language independently by approving the version, setting the article to Published and saving. The first qualifying commit determines the publication date for that language. Drafts are visible in the public Git repository. The English home page features the latest public English article and links to the Portuguese archive.
 
-`pnpm build` captures one publication instant, validates content, generates a shared snapshot for every route, and exports only referenced eligible media. To reproduce a specific publication cutoff:
+The public article template adds section links, image enlargement and a localized contact signature. Edit the contact details in `data/profile.js`. Keep these elements out of individual Markdown posts.
 
-```bash
-BLOG_PUBLICATION_TIME=2026-09-27T18:00:00Z pnpm build
-```
+## Production delivery
 
-The newest eligible article is featured automatically. An empty collection is supported. Verify edits with:
-
-```bash
-pnpm test
-pnpm build
-```
-
-Confirm the resulting article exists at `out/blog/<slug>/index.html` before deploying.
-
-## Production delivery (not activated yet)
-
-The intended public path is CloudFront with OAC to `site/` in a private S3 bucket. Once the five repository variables and AWS OIDC role in [the AWS setup guide](openspec/changes/portfolio-blog/aws-manual.md) are configured, a push to `main` runs the checks and publishes a verified static snapshot. Scheduled checks every 15 minutes publish due posts if the public collection changes. The [CMS operations guide](docs/cms-operations.md) covers the separate Keystatic ARM64 image, dedicated Compose project and Cloudflare Tunnel on the Pi. Neither workflow modifies the Overleaf project.
-
-Before AWS variables exist, pushes still run validation but deliberately do not deploy. The public site is independent of CMS uptime after a successful publish. A failed release restores the previous snapshot; the separate manual rollback workflow remains available even when the publish workflow is paused.
+The [release workflow](.github/workflows/release.yml) runs on pushes to main and manual dispatch. It checks the public fingerprint and skips deployment for draft-only changes. There is no scheduled publication. Public changes go through the build, validation and static deployment pipeline. See the [CMS operations guide](docs/cms-operations.md) for the independent editorial deployment.
 
 ## Static routes
 
-- `/` — Work, About, Academic Background, Credentials, Contact, and Latest Writing
-- `/blog/` — blog index with the newest article featured
-- `/blog/security-reviews-that-move-at-product-speed/` — placeholder article
+- `/` for the portfolio, English writing preview and contact
+- `/blog/` and `/pt/blog/` for localized indexes with search
+- `/blog/<slug>/` and `/pt/blog/<slug>/` for published versions
+- `/share/` for generated social preview images
 
-`sitemap.xml` and `robots.txt` are generated during the static build.
+The build also generates the sitemap, robots file and search indexes.

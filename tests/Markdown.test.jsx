@@ -26,6 +26,13 @@ describe("shared article rendering", () => {
     expect(image).toHaveAttribute("src", "/media/posts/hash.png");
     expect(container.querySelectorAll("img")).toHaveLength(1);
   });
+  it("builds unique section targets and normalizes skipped heading levels", () => {
+    const body = "### Início\n\n## **Exame**\n\n## Exame\n\n```\n## Example\n```";
+    const { container } = render(<Article post={{ title: "Post", tags: [], body, author: "Test" }} />);
+    const links = screen.getByRole("navigation", { name: "In this article" }).querySelectorAll("a");
+    expect([...links].map((link) => link.hash)).toEqual(["#section-inicio", "#section-exame", "#section-exame-2"]);
+    for (const link of links) expect(container.querySelector(link.hash).tagName).toBe("H2");
+  });
   it("does not impose a placeholder label or reveal motion on real articles", () => {
     const { container } = render(<Article post={{ title: "Real article", summary: "Summary", author: "Lucas", tags: [], body: "Text", readingTime: "1 min read", isPlaceholder: false }} />);
     expect(screen.queryByText("Placeholder article")).not.toBeInTheDocument();

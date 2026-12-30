@@ -1,4 +1,5 @@
 import Link from "next/link";
+import ArticleSignature from "@/components/ArticleSignature";
 import JsonLd from "@/components/JsonLd";
 import LanguageSwitch from "@/components/LanguageSwitch";
 import SiteFooter from "@/components/SiteFooter";
@@ -13,10 +14,10 @@ export default function PublicArticle({ post, media, hasCounterpart }) {
   const switcher = hasCounterpart ? <LanguageSwitch locale={locale} englishHref={articlePath(post)} portugueseHref={articlePath(post, PORTUGUESE)} /> : null;
   return <>
     <JsonLd data={createBlogPostingSchema(post)} />
-    <SiteHeader />
+    <SiteHeader locale={locale} blog />
     <main id="main-content">
-      <Article post={post} media={media} backLink={<Link href={blogPath(locale)}>← {copy.back}</Link>} languageSwitch={switcher} />
+      <Article post={post} media={media} backLink={<Link href={blogPath(locale)}>← {copy.back}</Link>} languageSwitch={switcher} signature={<ArticleSignature locale={locale} />} />
     </main>
-    <SiteFooter />
+    <SiteFooter locale={locale} />
   </>;
 }

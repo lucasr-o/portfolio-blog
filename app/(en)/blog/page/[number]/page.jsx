@@ -1,3 +1,4 @@
+import { shareImage } from "@/lib/site-metadata";
 import { notFound } from "next/navigation";
 import BlogIndex from "@/components/BlogIndex";
 import { getPublicContent } from "@/lib/public-content";
@@ -18,7 +19,8 @@ export async function generateMetadata({ params }) {
   if (!page) return {};
   const path = blogPagePath("en", page);
   return { title: `Posts — page ${page}`, description: `Explore page ${page} of Lucas Reis's posts on security, technology and more.`,
-    alternates: { canonical: path }, openGraph: { title: `Posts — page ${page} | Lucas Reis`,
+    alternates: { canonical: path }, openGraph: {
+    images: [shareImage("blog.png", "Posts | Lucas Reis")], title: `Posts — page ${page} | Lucas Reis`,
       description: `Explore page ${page} of Lucas Reis's posts.`, url: path, type: "website", locale: "en_US" } };
 }
 

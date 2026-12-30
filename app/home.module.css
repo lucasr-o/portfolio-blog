@@ -1,24 +1,29 @@
-.hero { min-height: min(48rem, calc(100vh - 5.5rem)); display: grid; place-items: center; padding-block: var(--space-8); text-align: center; }
-.heroInner { max-width: 66rem; }
-.identity { margin-bottom: var(--space-5); color: var(--color-text-muted); font-size: 0.84rem; font-weight: 650; }
-.hero h1 { max-width: 18ch; margin-inline: auto; margin-bottom: var(--space-5); }
-.lead { max-width: 54ch; margin: 0 auto var(--space-6); color: var(--color-text-muted); font-size: clamp(1.02rem, 2vw, 1.25rem); }
+.hero { padding-block: clamp(2.75rem, 5.5vw, 5.25rem) clamp(2.5rem, 5vw, 4.5rem); text-align: center; }
+.identity { display: flex; gap: 0.85rem; justify-content: center; align-items: center; text-align: left; }
+.identity img { border-radius: 50%; object-fit: cover; }
+.identity strong { display: block; font-size: 1.25rem; line-height: 1.2; letter-spacing: -0.04em; }
+.identity span { font-size: 0.9rem; font-weight: 550; color: var(--color-text-muted); }
+.hero h1 { max-width: 18ch; margin: var(--space-5) auto; text-wrap: balance; }
+.lead { max-width: 55ch; margin: 0 auto var(--space-6); color: #42423e; font-size: clamp(1.0625rem, 1.6vw, 1.25rem); line-height: 1.52; }
 .actions, .contactLinks { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--space-3); }
 .buttonPrimary, .buttonSecondary { display: inline-flex; align-items: center; justify-content: center; min-height: 3rem; padding-inline: 1.25rem; border: 1px solid var(--color-text); border-radius: 999px; font-size: 0.86rem; font-weight: 720; text-decoration: none; }
 .buttonPrimary { background: var(--color-text); color: var(--color-surface-raised); }
 .buttonPrimary:hover { background: var(--color-tertiary); border-color: var(--color-tertiary); color: white; }
 .buttonSecondary:hover { border-color: var(--color-tertiary); }
-.terminalWrap { padding-bottom: var(--space-9); }
-.section { padding-block: var(--space-9); border-top: 1px solid var(--color-border); }
+.terminalWrap { max-width: 60rem; margin-bottom: var(--space-8); }
+.section { padding-block: clamp(3rem, 6vw, 5rem); border-top: 1px solid var(--color-border); }
 .section:focus { outline: none; }
-.section:focus-visible { outline: 3px solid var(--color-focus); outline-offset: 4px; }
-.sectionHeader { display: grid; grid-template-columns: minmax(8rem, 0.45fr) minmax(0, 1fr); gap: var(--space-6); margin-bottom: var(--space-7); }
+.section:focus-visible h2 { outline: 3px solid var(--color-focus); outline-offset: 4px; }
+.sectionHeader { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-4); margin-bottom: var(--space-6); }
 .sectionHeader h2, .sectionHeader p { margin: 0; }
-.sectionHeader p { max-width: var(--measure); color: var(--color-text-muted); }
+.sectionHeader h2 { font-size: clamp(2.25rem, 4vw, 3.5rem); }
+.sectionHeader p { max-width: 38ch; color: var(--color-text-muted); }
+.writingLinks { display: flex; flex-wrap: wrap; gap: 0 var(--space-5); }
+.writingLinks a { display: inline-flex; align-items: center; min-height: 2.75rem; color: var(--color-tertiary); font-weight: 620; }
 .experienceList, .simpleList, .credentialList { margin: 0; padding: 0; list-style: none; }
-.experienceItem { display: grid; grid-template-columns: minmax(11rem, 0.5fr) minmax(0, 1fr); gap: var(--space-6); padding-block: var(--space-6); border-top: 1px solid var(--color-border); }
+.experienceItem { display: grid; grid-template-columns: minmax(17rem, 0.45fr) minmax(0, 1fr); gap: var(--space-6); padding-block: var(--space-6); border-top: 1px solid var(--color-border); }
 .organizationLogoFrame, .institutionLogoFrame { display: grid; overflow: hidden; place-items: center; border: 1px solid var(--color-border); border-radius: var(--radius-sm); background: var(--color-surface-raised); }
-.organizationLogoFrame { width: 9.5rem; height: 5.25rem; margin-bottom: var(--space-4); padding: var(--space-2); }
+.organizationLogoFrame { flex: 0 0 7.5rem; height: 4.5rem; padding: 0.35rem; grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); }
 .organizationLogo { display: block; width: var(--logo-width, 100%); height: var(--logo-height, 100%); max-width: 100%; max-height: 100%; object-fit: contain; }
 .organizationLogoFrame[data-logo="mercado-livre"] { --logo-width: 7.9rem; --logo-height: 2.4rem; }
 .organizationLogoFrame[data-logo="pagbank"] { --logo-width: 7.7rem; --logo-height: 2.7rem; }
@@ -26,12 +31,15 @@
 .organizationLogoFrame[data-logo="ufabc"] { --logo-width: 3.55rem; --logo-height: 3.55rem; }
 .organizationLogoFrame[data-logo="green-team"] { --logo-width: 4rem; --logo-height: 4rem; }
 .institutionLogo { display: block; width: 100%; height: 100%; min-width: 0; min-height: 0; max-width: 100%; max-height: 100%; object-fit: contain; }
-.experienceMeta p, .experienceBody p { margin-bottom: var(--space-2); }
-.experienceMeta p { color: var(--color-text-muted); font-size: 0.82rem; }
-.experienceBody h3 { margin-bottom: var(--space-3); }
-.experienceBody ul { max-width: var(--measure); margin: var(--space-4) 0 0; padding-left: 1.1rem; color: var(--color-text-muted); }
-.experienceBody li + li { margin-top: var(--space-2); }
-.latest { padding-block: var(--space-9); }
+.experienceMeta { display: flex; gap: var(--space-4); align-items: center; align-self: start; }
+.experienceMeta strong { display: block; font-size: 1.05rem; line-height: 1.28; }
+.experienceMeta p { margin: 0.25rem 0 0; color: var(--color-text-muted); font-size: 0.86rem; }
+.experienceBody h3 { margin-bottom: var(--space-2); }
+.experienceBody p, .experienceBody ul { color: #42423e; margin-bottom: 0; max-width: var(--measure); }
+.experienceBody summary, .publishing summary { width: fit-content; cursor: pointer; color: var(--color-tertiary); padding-block: 0.6rem; font-size: 0.94rem; }
+.publishing { margin-top: var(--space-5); border-top: 1px solid var(--color-border); padding-top: var(--space-3); }
+.publishing p { max-width: var(--measure); color: var(--color-text-muted); margin-bottom: 0; }
+.experienceBody ul { margin-top: 0.3rem; padding-left: 1.2rem; }
 .aboutGrid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(16rem, 0.62fr); align-items: start; gap: var(--space-8); }
 .aboutNarrative { display: grid; gap: var(--space-6); }
 .aboutCopy { max-width: var(--measure); font-size: clamp(1.2rem, 2.3vw, 1.7rem); line-height: 1.45; }
@@ -39,9 +47,6 @@
 .portrait { margin: 0; }
 .portraitMedia { position: relative; overflow: hidden; aspect-ratio: 1; border-radius: var(--radius-md); background: var(--color-surface-raised); }
 .portraitImage { object-fit: cover; object-position: center; }
-.portraitPlaceholder { position: relative; display: grid; overflow: hidden; min-height: 25rem; place-items: end start; padding: var(--space-5); background: linear-gradient(145deg, var(--color-tertiary), #032b58 68%, var(--color-terminal)); color: white; }
-.portraitPlaceholder::before { position: absolute; inset: 0; background-image: linear-gradient(rgba(255,255,255,0.1) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.1) 1px, transparent 1px); background-size: 3rem 3rem; content: ""; mask-image: linear-gradient(to bottom, transparent, black); }
-.portraitPlaceholder span { position: relative; font-size: clamp(4rem, 10vw, 8rem); font-weight: 780; letter-spacing: -0.09em; line-height: 0.8; }
 .portrait figcaption { display: flex; justify-content: space-between; gap: var(--space-4); padding-top: var(--space-3); font-size: 0.78rem; }
 .portrait figcaption span { color: var(--color-text-muted); text-align: right; }
 .simpleList li, .credentialList li { display: grid; gap: var(--space-2); padding-block: var(--space-5); border-top: 1px solid var(--color-border); }
@@ -57,17 +62,36 @@
 .contactLocation { color: var(--color-text-muted); }
 .contactLinks { margin-top: var(--space-6); }
 .contactLinks a { padding: 0.75rem 1rem; border-bottom: 1px solid var(--color-text); font-weight: 680; text-decoration: none; }
-@media (max-width: 46rem) {
-  .hero { min-height: auto; padding-block: var(--space-7) var(--space-8); }
-  .section, .latest { padding-block: var(--space-8); }
-  .sectionHeader, .experienceItem, .aboutGrid, .simpleList li, .credentialList li { grid-template-columns: 1fr; }
+.credentialList .kind { display: block; margin-top: 0.25rem; font-size: 0.8rem; }
+.contactLinks a:first-child { background: var(--color-text); border-radius: 99px; color: white; }
+.contactLinks a:first-child:hover { background: var(--color-tertiary); }
+@media (max-width: 48rem) {
+  .sectionHeader { align-items: flex-start; flex-direction: column; gap: 0.7rem; margin-bottom: var(--space-5); }
+  .section, .contact { padding-block: 2.4rem; }
+  .experienceItem, .aboutGrid, .simpleList li, .credentialList li { grid-template-columns: minmax(0, 1fr); }
+  .experienceItem { gap: 0.85rem; padding-block: 1.5rem; }
+  .experienceMeta { gap: 0.8rem; }
+  .experienceMeta strong { font-size: 1.22rem; letter-spacing: -0.035em; }
+  .experienceBody h3 { font-size: 1.1rem; letter-spacing: -0.025em; }
+  .organizationLogoFrame { flex-basis: 5.4rem; height: 3.3rem; }
+  .aboutGrid { gap: var(--space-5); }
   .credentialList li > span { text-align: left; }
-  .sectionHeader, .aboutGrid { gap: var(--space-5); }
-  .experienceItem { gap: var(--space-3); }
-  .portraitPlaceholder { min-height: 21rem; }
+  .contactLinks { display: grid; grid-template-columns: repeat(3, auto); gap: var(--space-2); }
+  .contactLinks a:first-child { grid-column: 1 / -1; }
+  .contactLinks a { padding-inline: 0.6rem; }
 }
-@media (max-width: 24rem) {
-  .educationIdentity { align-items: flex-start; flex-direction: column; }
-  .actions, .contactLinks { align-items: stretch; flex-direction: column; }
-  .buttonPrimary, .buttonSecondary { width: 100%; }
+@media (max-width: 40rem) {
+  .hero { padding-block: 1.5rem 1.7rem; text-align: left; }
+  .identity, .actions { justify-content: flex-start; }
+  .hero h1 { font-size: clamp(2.125rem, 10vw, 3.2rem); margin: 1.3rem 0 0.85rem; text-wrap: initial; }
+  .lead { margin: 0 0 1.35rem; }
+  .actions { gap: 0.65rem; }
+  .actions a { flex: 1 1 8rem; padding-inline: 0.4rem; min-height: 2.875rem; }
+  .terminalWrap { margin-bottom: 2rem; }
+  .educationIdentity { align-items: flex-start; gap: 0.85rem; }
+  .institutionLogoFrame { flex-basis: 5.4rem; height: 3.3rem; }
+}
+@media (max-width: 22rem) {
+  .educationIdentity { flex-direction: column; }
+  .institutionLogoFrame { flex: none; width: 5.4rem; }
 }

@@ -25,7 +25,7 @@
 .restingText {
   position: relative;
   z-index: 2;
-  transform: translateX(0.2rem);
+  transform: translateX(0.35rem);
   transition:
     opacity var(--motion-medium),
     transform var(--motion-medium);
@@ -99,7 +99,7 @@
 
 @media (max-width: 24rem) {
   .root {
-    width: 6.5rem;
+    width: 7rem;
   }
 }
 

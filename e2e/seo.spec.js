@@ -34,6 +34,10 @@ for (const route of expectedRoutes) {
     await expect(page).toHaveTitle(route.title);
     await expect(page.locator('meta[name="description"]')).toHaveAttribute("content", /.+/);
     await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href", route.canonical);
+    const image = await page.locator('meta[property="og:image"]').getAttribute("content");
+    expect(image).toMatch(/^https:\/\/lucas-reis\.com\/share\/.+\.png$/);
+    await expect(page.locator('meta[name="twitter:image"]')).toHaveAttribute("content", image);
+    expect((await page.request.get(new URL(image).pathname)).headers()["content-type"]).toMatch(/image\/png/);
     await expect(page.locator('meta[property="og:title"]')).toHaveAttribute("content", /.+/);
     await expect(page.locator('meta[property="og:url"]')).toHaveAttribute("content", route.canonical);
   });

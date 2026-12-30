@@ -57,21 +57,20 @@ export default function BlogSearch({ locale = "en" }) {
   const active = status !== "idle";
   return <>
     <form className={styles.form} action={blogPath(locale)} method="get" role="search">
-      <label htmlFor={`blog-query-${locale}`}>{portuguese ? "Pesquisar nos artigos" : "Search posts"}</label>
+      <label className="visually-hidden" htmlFor={`blog-query-${locale}`}>{portuguese ? "Pesquisar nos artigos" : "Search posts"}</label>
       <div className={styles.field}>
-        <Search size={19} aria-hidden="true" />
         <input ref={input} id={`blog-query-${locale}`} name="q" type="search" maxLength={MAX_SEARCH_LENGTH}
-          placeholder={portuguese ? "Uma palavra ou assunto…" : "A word or topic…"} autoComplete="off" />
-        <button className={styles.submit} type="submit">{portuguese ? "Pesquisar" : "Search"}</button>
+          placeholder={portuguese ? "Pesquisar nos artigos" : "Search posts"} autoComplete="off" />
+        <button className={styles.submit} type="submit" aria-label={portuguese ? "Pesquisar" : "Search"}><Search size={21} aria-hidden="true" /></button>
       </div>
     </form>
     <section className={styles.results} aria-label={portuguese ? "Resultados da pesquisa" : "Search results"}
       hidden={!active} aria-live="polite">
       {active && <>
         <div className={styles.resultHeader}>
-          <p>{status === "loading" ? (portuguese ? "Pesquisando…" : "Searching…") :
+          <h2>{status === "loading" ? (portuguese ? "Pesquisando…" : "Searching…") :
             status === "error" ? (portuguese ? "A pesquisa não carregou." : "Search could not load.") :
-              `${matches.length} ${matches.length === 1 ? (portuguese ? "resultado" : "result") : (portuguese ? "resultados" : "results")} ${portuguese ? "para" : "for"} “${query}”`}</p>
+              `${matches.length} ${matches.length === 1 ? (portuguese ? "resultado" : "result") : (portuguese ? "resultados" : "results")} ${portuguese ? "para" : "for"} “${query}”`}</h2>
           <a className={styles.clear} href={blogPath(locale)} aria-label={portuguese ? "Limpar pesquisa" : "Clear search"}>
             <X size={16} aria-hidden="true" /> {portuguese ? "Limpar" : "Clear"}</a>
         </div>
@@ -81,7 +80,7 @@ export default function BlogSearch({ locale = "en" }) {
           {portuguese ? "Nenhum artigo encontrado. Tente outras palavras." : "No posts found. Try different keywords."}</p>}
         {status === "ready" && matches.length > 0 && <>
           <ol className={styles.list}>{postsOnPage(matches, page).map((post) => <li key={post.slug}>
-            <PostPreview post={post} variant="minimal" headingLevel={3} /></li>)}</ol>
+            <PostPreview post={post} headingLevel={3} /></li>)}</ol>
           <BlogPagination locale={locale} currentPage={page} totalPages={pageCount(matches.length)} query={query} />
         </>}
       </>}

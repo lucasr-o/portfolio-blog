@@ -14,7 +14,7 @@ describe("public routes", () => {
     const { container } = render(await HomePage());
     expect(screen.getAllByRole("heading", { level: 1 })).toHaveLength(1);
     expect(screen.getByText("Lucas Reis de Oliveira da Silva", { exact: false })).toBeInTheDocument();
-    expect(screen.getByRole("heading", { name: "From findings to decisions." })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Experience" })).toBeInTheDocument();
     expect(screen.getByText("Cybersecurity Engineer")).toBeInTheDocument();
     expect(screen.getByText("Application Security Engineer", { selector: "h3" })).toBeInTheDocument();
     expect(screen.getByText("Federal University of ABC")).toBeInTheDocument();
@@ -31,7 +31,7 @@ describe("public routes", () => {
     const home = render(await HomePage());
     const homePreview = home.container.querySelector('section[aria-labelledby="latest-title"] article');
     expect(home.getAllByRole("link", { name: latestPost.title })[0]).toHaveAttribute("href", `/blog/${latestPost.slug}`);
-    expect(within(homePreview).getByText(latestPost.summary)).toBeInTheDocument();
+    expect(within(homePreview).getByText(latestPost.summary.split(". ")[0], { exact: false })).toBeInTheDocument();
     expect(within(homePreview).getByText(formatPostDate(latestPost.publishedAt, "en"))).toBeInTheDocument();
     expect(within(homePreview).getByText(latestPost.readingTime)).toBeInTheDocument();
     expect(homePreview.className).toMatch(/homeFeature/);

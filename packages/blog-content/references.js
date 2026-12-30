@@ -23,3 +23,29 @@ export function referencedImages(post) {
   }
   return refs;
 }
+
+// Keep navigation in sync with parsed headings, including formatted titles and
+// duplicate headings, without mistaking examples in fenced code for sections.
+export function articleSections(body) {
+  const tree = unified().use(remarkParse).use(remarkGfm).parse(body);
+  const sections = new Map();
+  const ids = new Set();
+  let previousLevel = 1;
+  visit(tree, "heading", (node) => {
+    let label = "";
+    visit(node, (part) => {
+      if (part.type === "text" || part.type === "inlineCode") label += part.value;
+      if (part.type === "image") label += part.alt ?? "";
+    });
+    const slug = label.normalize("NFKD").replace(/\p{M}/gu, "").toLowerCase()
+      .replace(/[^\p{L}\p{N}]+/gu, "-").replace(/^-|-$/g, "") || "section";
+    const base = `section-${slug}`;
+    let id = base;
+    for (let i = 2; ids.has(id); i++) id = `${base}-${i}`;
+    ids.add(id);
+    const level = Math.max(2, Math.min(previousLevel + 1, node.depth));
+    sections.set(node.position.start.offset, { id, level, label });
+    previousLevel = level;
+  });
+  return sections;
+}

@@ -13,12 +13,12 @@ export const profile = {
   role: site.title,
   location: "São Paulo, SP",
   objective:
-    "I want to keep improving as a penetration tester and eventually lead a team.",
+    "I want to keep sharpening my penetration testing skills and bring what I’ve learned from mentoring students to leading a security engineering team.",
   photo: "/lucas-reis-profile.jpeg",
   summary:
-    "I test web apps, mobile apps, and APIs. Alongside testing, I help teams model threats and fix vulnerabilities.",
+    "At Mercado Livre, I lead security reviews for Point payment devices. I also teach web security at UFABC’s Green Team Hacker Club.",
   about:
-    "Outside work, I coordinate information security at Green Team Hacker Club at UFABC. I teach web hacking, cryptography, and reverse engineering, and I still play CTFs.",
+    "I coordinate information security at UFABC’s Green Team Hacker Club. I help newcomers get started with capture-the-flag challenges and teach web hacking, cryptography and reverse engineering. I still compete, too.",
   contact: {
     email: "contato@lucas-reis.com",
     emailHref: "mailto:contato@lucas-reis.com",
@@ -42,7 +42,7 @@ const organizationLogos = {
     presentation: "go-ahead",
   },
   ufabc: {
-    src: "/brands/ufabc.png",
+    src: "/brands/ufabc-small.png",
     presentation: "ufabc",
   },
   greenTeam: {
@@ -63,6 +63,7 @@ export const experience = [
     end: null,
     period: "Sep 2026 — Present",
     logo: organizationLogos.mercadoLivre,
+    summary: "I lead security reviews and threat modeling for Point devices. I work with product and engineering teams to assess risks and coordinate fixes.",
     highlights: [
       "Manage security risk for Point devices across product and engineering contexts.",
       "Lead security reviews and threat-modeling sessions for product changes.",
@@ -77,6 +78,7 @@ export const experience = [
     end: "2026-09",
     period: "Oct 2024 — Sep 2026",
     logo: organizationLogos.pagBank,
+    summary: "I tested mobile apps, web apps and APIs, including GraphQL, with a team focused on iOS and Android security.",
     highlights: [
       "Performed mobile, API, web, and GraphQL penetration tests guided by OWASP practices.",
       "Applied threat modeling, SAST, DAST, DevSecOps, and cloud-security techniques.",
@@ -91,6 +93,7 @@ export const experience = [
     end: "2024-07",
     period: "Nov 2023 — Jul 2024",
     logo: organizationLogos.goAhead,
+    summary: "I managed IBM QRadar and built security playbooks in Python while rotating through infrastructure and business teams.",
     highlights: [
       "Administered IBM QRadar SIEM and developed Python-based security playbooks.",
       "Applied MITRE ATT&CK knowledge and AWS fundamentals in operational security work.",
@@ -105,6 +108,7 @@ export const experience = [
     end: "2023-11",
     period: "Nov 2022 — Nov 2023",
     logo: organizationLogos.ufabc,
+    summary: "I compared block ciphers and modes of operation through experiments in C at UFABC.",
     highlights: [
       "Analyzed cryptographic blocks across algorithms and modes of operation.",
       "Implemented AES and TEA experiments in C using ECB, CTR, and CBC modes.",
@@ -118,6 +122,7 @@ export const experience = [
     end: null,
     period: "Sep 2022 — Present",
     logo: organizationLogos.greenTeam,
+    summary: "I coordinate the club’s security activities, teach workshops and help new members build practical skills through CTFs.",
     highlights: [
       "Coordinate the team and teach web hacking, cryptography, forensics, binary exploitation, and reverse engineering.",
       "Compete in capture-the-flag challenges and help new members build practical security skills.",
@@ -143,11 +148,13 @@ export const education = [
 export const credentials = [
   {
     name: "Certified in Cybersecurity",
+    kind: "Certification",
     issuer: "ISC2",
     date: "Mar 2023",
   },
   {
     name: "Networking and cybersecurity learning paths",
+    kind: "Learning paths",
     issuer: "Cisco",
     date: null,
     details:
@@ -155,6 +162,7 @@ export const credentials = [
   },
   {
     name: "B1 English Certificate",
+    kind: "Certificate",
     issuer: "University of Cambridge",
     date: "Dec 2019",
   },

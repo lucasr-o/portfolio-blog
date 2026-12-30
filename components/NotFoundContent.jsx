@@ -7,7 +7,7 @@ export default function NotFoundContent({ locale = "en" }) {
   const portuguese = locale === "pt-BR";
   return (
     <>
-      <SiteHeader />
+      <SiteHeader locale={locale} />
       <main className={`container ${styles.main}`} id="main-content">
         <div className={styles.content}>
           <p className={styles.code} aria-hidden="true">404</p>
@@ -20,11 +20,12 @@ export default function NotFoundContent({ locale = "en" }) {
             <div className={styles.actions}>
               <Link className={`${styles.primaryLink} touch-feedback`} href="/">{portuguese ? "Voltar ao início" : "Back to home"}</Link>
               <Link className={`${styles.secondaryLink} touch-feedback`} href={portuguese ? "/pt/blog/" : "/blog/"}>{portuguese ? "Explorar o blog" : "Browse the blog"}</Link>
+              {!portuguese && <Link className={styles.secondaryLink} lang="pt-BR" href="/pt/blog/">Artigos em português</Link>}
             </div>
           </div>
         </div>
       </main>
-      <SiteFooter />
+      <SiteFooter locale={locale} />
     </>
   );
 }

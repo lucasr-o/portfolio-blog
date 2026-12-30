@@ -4,6 +4,22 @@ import React, { useRef, useState } from "react";
 import { insertMarkdownImage, stageInlineImage } from "./inline-media.js";
 import styles from "./editorial-input.module.css";
 
+function TopicField({ locale, tags, onChange }) {
+  // Preserve separators and caret position while typing. The data handed to
+  // Keystatic must also be ready for Save via keyboard before the field blurs.
+  const [editing, setEditing] = useState(null);
+  return <label className={styles.field}>
+    {locale === "pt" ? "Assuntos, separados por vírgula" : "Topics, separated by commas"}
+    <input className={styles.control} value={editing ?? (tags ?? []).join(", ")}
+      onChange={(event) => {
+        const raw = event.target.value;
+        setEditing(raw);
+        onChange(raw.split(",").map((tag) => tag.trim()).filter(Boolean));
+      }}
+      onBlur={() => setEditing(null)} />
+  </label>;
+}
+
 export default function EditorialInput({ value, onChange }) {
   const current = useRef(value);
   const [pending, setPending] = useState(null);
@@ -77,6 +93,9 @@ export default function EditorialInput({ value, onChange }) {
     </div>}
   </div>;
 
+  const published = data.status === "published";
+  const ptLive = published && data.pt?.publish;
+  const enLive = published && data.en?.publish;
   return <div className={styles.editor}>
     <div className={styles.intro}><span className={styles.eyebrow}>EDITORIAL</span><p>Escreva em português primeiro. O título original define a URL; o título exibido pode mudar abaixo sem alterar o endereço. Conteúdo e imagens dos dois idiomas são salvos juntos.</p></div>
     <div className={styles.meta}>
@@ -88,13 +107,20 @@ export default function EditorialInput({ value, onChange }) {
     </label>
     <label htmlFor="editorial-author" className={styles.field}>Autor <input className={styles.control} id="editorial-author" value={data.author ?? ""} onChange={(event) => change({ author: event.target.value })} /></label>
     </div>
+    <div className={styles.publication} role="status" aria-atomic="true">
+      <strong>Após salvar e concluir a publicação</strong>
+      <span>Português · {ptLive ? "Visível em /pt/blog/" : "Fora do site"}</span>
+      <span>Inglês · {enLive ? "Visível em /blog/ e elegível para destaque na página inicial" : "Fora do site"}</span>
+      {published && !ptLive && !enLive && <span>Marque ao menos um idioma para publicar.</span>}
+      <small>Os rascunhos salvos ficam no repositório público.</small>
+    </div>
     <section className={styles.section} aria-labelledby="editorial-pt-heading">
       <div className={styles.sectionHeader}><span className={styles.localeBadge}>01 / PRINCIPAL</span><h2 id="editorial-pt-heading">Português</h2></div>
       {field("pt", "title", data.titleLocale === "pt" ? "Título exibido em português (opcional)" : "Título em português")}
       {field("pt", "summary", "Resumo", true)}
       {field("pt", "body", "Markdown", true)}
       {mediaControls("pt")}
-      <label className={styles.field}>Assuntos, separados por vírgula <input className={styles.control} value={(data.pt?.tags ?? []).join(", ")} onChange={(event) => changeLocale("pt", { tags: event.target.value.split(",").map((tag) => tag.trim()).filter(Boolean) })} /></label>
+      <TopicField locale="pt" tags={data.pt?.tags} onChange={(tags) => changeLocale("pt", { tags })} />
       <label className={styles.approval}><input type="checkbox" checked={data.pt?.publish ?? false} onChange={(event) => changeLocale("pt", { publish: event.target.checked })} /><span><strong>Publicar versão em português</strong><small>Só aparecerá no site se o artigo estiver “Publicado”.</small></span></label>
     </section>
     <section className={styles.section} aria-labelledby="editorial-en-heading">
@@ -103,7 +129,7 @@ export default function EditorialInput({ value, onChange }) {
       {field("en", "summary", "Summary", true)}
       {field("en", "body", "Markdown", true)}
       {mediaControls("en")}
-      <label className={styles.field}>Topics, separated by commas <input className={styles.control} value={(data.en?.tags ?? []).join(", ")} onChange={(event) => changeLocale("en", { tags: event.target.value.split(",").map((tag) => tag.trim()).filter(Boolean) })} /></label>
+      <TopicField locale="en" tags={data.en?.tags} onChange={(tags) => changeLocale("en", { tags })} />
       <label className={styles.approval}><input type="checkbox" checked={data.en?.publish ?? false} onChange={(event) => changeLocale("en", { publish: event.target.checked })} /><span><strong>Publish English version</strong><small>Optional; add it whenever the translation is ready.</small></span></label>
     </section>
     {data.cover?.src && <div className={styles.section}><p>Capa: {data.cover.src}</p>

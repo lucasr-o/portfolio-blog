@@ -131,3 +131,21 @@ test("supports the file picker, drop, keyboard insertion and one asset shared by
   expect(ptSource).toContain("![Saudação]");
   expect(enSource).toContain("![Greeting]");
 });
+
+test("preserves typed separators and multi-word topics in both translations", async ({ page }) => {
+  await page.goto("/keystatic/collection/posts/create");
+  await page.getByLabel("Título original").fill("Assuntos do artigo");
+  for (const label of ["Assuntos, separados por vírgula", "Topics, separated by commas"]) {
+    const input = page.getByLabel(label);
+    await input.pressSequentially("CWES, Estudos, Web Security");
+    await expect(input).toHaveValue("CWES, Estudos, Web Security");
+    await input.press("Tab");
+    await expect(input).toHaveValue("CWES, Estudos, Web Security");
+  }
+  await page.getByRole("button", { name: "Create", exact: true }).click();
+  await expect(page).toHaveURL(/\/item\/assuntos-do-artigo/);
+  await page.reload();
+  for (const label of ["Assuntos, separados por vírgula", "Topics, separated by commas"]) {
+    await expect(page.getByLabel(label)).toHaveValue("CWES, Estudos, Web Security");
+  }
+});
