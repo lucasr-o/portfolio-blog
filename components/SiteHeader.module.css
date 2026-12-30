@@ -25,6 +25,9 @@
   .separator { display: none; }
   .primaryLinks a { justify-content: flex-start; font-size: 0.9rem; }
 }
+@media (max-width: 22rem) {
+  .primaryLinks { gap: var(--space-3); }
+}
 @media (max-width: 16rem) {
   .inner { grid-template-columns: minmax(0, 1fr); }
   .brand { font-size: 0.84rem; }
