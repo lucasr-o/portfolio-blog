@@ -1,94 +1,87 @@
-# lucas-reis.com
+# lucas-reis.com [![Publish site](https://github.com/lucasr-o/portfolio-blog/actions/workflows/release.yml/badge.svg?branch=main)](https://github.com/lucasr-o/portfolio-blog/actions/workflows/release.yml)
 
-Static portfolio and blog for Lucas Reis, built with Next.js, React, and JavaScript.
+Personal portfolio and bilingual blog by Lucas Reis, Application Security Engineer.
 
-The bilingual public site is exported as static HTML and served through CloudFront and S3. The independent Keystatic editor in `apps/cms` stores posts and media in GitHub. Public pages remain available when the editor is offline.
+[Live site](https://lucas-reis.com/) · [Blog (EN)](https://lucas-reis.com/blog/) · [Blog (PT)](https://lucas-reis.com/pt/blog/)
 
-## Requirements
+[![Desktop portfolio in light mode and mobile blog in dark mode](docs/assets/portfolio-preview.webp)](https://lucas-reis.com/)
 
-- Node.js 24
-- pnpm 11
+*The mobile screenshot previews dark mode from the development build.*
 
-## Local development
+## Architecture
+
+CloudFront serves the static Next.js export from Amazon S3. The site stays online when the Keystatic editor is offline.
+
+![Keystatic commits posts to GitHub. GitHub Actions verifies the build and uploads it to S3. CloudFront serves the files to readers.](docs/assets/architecture.svg)
+
+- **English and Portuguese** versions share a slug but have separate approvals and publication dates.
+- The [release workflow](.github/workflows/release.yml) skips deployment for **draft-only pushes** to `main`.
+- GitHub Actions deploys the **verified build** using temporary AWS credentials via OIDC.
+
+## Getting started
+
+Use **Node.js 24** and **pnpm 11**.
 
 ```bash
 pnpm install --frozen-lockfile
 pnpm dev
 ```
 
-Open `http://localhost:3000`.
+Open [localhost:3000](http://localhost:3000). Run `pnpm build && pnpm preview` to preview the static export (`out/`) at [127.0.0.1:4173](http://127.0.0.1:4173).
 
-In a second terminal, run `NEXT_PUBLIC_CMS_EDITOR_V2=1 pnpm dev:cms` for the editorial service at `http://127.0.0.1:3001`. It binds to loopback for local development. Build it separately with `pnpm build:cms`, then run `pnpm start:cms`. The production container uses its own internal port; it must not expose a host port on the Pi.
+## Editing content
 
-Open `/keystatic` on the CMS server. Development uses local files by default, so saves modify this checkout. Production always uses GitHub storage and requires a configured GitHub App; `.env.example` lists its variables, not working credentials. Never expose the development server through the Tunnel. Browser tests use a separate temporary content directory and port 3002.
+Update the **portfolio** in [`data/profile.js`](data/profile.js). Keep terminal examples on `.test` domains and run `pnpm test` after edits.
 
-## Workspace
+For the **blog**, start the editor in a second terminal.
 
-- `app/`, `components/`, `public/`: existing public site, built into `out/`.
-- `apps/cms/`: Keystatic server and saved-revision previews (separate build).
-- `packages/blog-content/`: shared editorial validation, publication selection and media manifest.
-- `packages/blog-ui/`: server-rendered Markdown and article presentation, shared by site and preview.
-- `content/posts/`: YAML article records with raw Markdown strings.
-- `content/media/`: original editorial uploads, outside the public directory.
+```bash
+NEXT_PUBLIC_CMS_EDITOR_V2=1 pnpm dev:cms
+```
 
-The CMS does not edit the portfolio. The Overleaf services and the old portfolio repository are separate deployments.
+Open [Keystatic](http://127.0.0.1:3001/keystatic). Local saves update your checkout by default. In production, approve each language you want to publish, set the article to **Published** and save. See the [editor guide](docs/blog-editor-v2.md).
+
+> **Drafts committed to this repository are public**, even when they’re hidden from the website.
+
+## Project structure
+
+| Workspace | Purpose |
+| --- | --- |
+| [Site](app/) and [UI](components/) | Next.js, React, JavaScript and CSS Modules |
+| [CMS](apps/cms/) | Keystatic editor and saved previews |
+| [Blog data](packages/blog-content/) | Validation, publishing rules and media selection |
+| [Blog UI](packages/blog-ui/) | Markdown rendering shared by the site and editor |
+| [Content](content/) | YAML posts with Markdown bodies and original media |
+
+<details>
+<summary>Static routes and theme preview</summary>
+
+| Route | Content |
+| --- | --- |
+| `/` | Portfolio and latest English post |
+| `/blog/`, `/pt/blog/` | Searchable archives |
+| `/blog/<slug>/`, `/pt/blog/<slug>/` | Published articles |
+| `/share/` | Social preview images |
+
+Light mode is the default regardless of system settings. The header switch stores `light` or `dark` under `lucas-reis.theme` in local storage for both languages. If storage is blocked, the choice lasts for the current page. Without JavaScript, the site stays light and hides the switch.
+
+</details>
 
 ## Quality checks
 
-```bash
-pnpm lint
-pnpm test
-pnpm build
-pnpm test:e2e
-pnpm test:a11y
-pnpm audit:bundle
-pnpm lighthouse
-pnpm test:cms:update
-pnpm test:cms:compose
-```
+Run `pnpm test:all` for linting, unit tests, the static build, bundle checks and Playwright tests in Google Chrome. The [CI workflow](.github/workflows/checks.yml) also checks publishing, the CMS and Lighthouse scores.
 
-Run the complete release suite with:
+<details>
+<summary>Individual checks and CMS commands</summary>
 
-```bash
-pnpm test:all
-```
+| Task | Commands |
+| --- | --- |
+| Lint and unit tests | `pnpm lint`, `pnpm test` |
+| Browser and accessibility tests | `pnpm test:e2e`, `pnpm test:a11y` |
+| Performance | `pnpm audit:bundle`, `pnpm lighthouse` |
+| CMS checks | `pnpm test:cms:update`, `pnpm test:cms:compose` |
+| CMS production build | `pnpm build:cms`, `pnpm start:cms` |
 
-`pnpm build` writes the deployable static site to `out/`. Preview the exact exported artifact with:
+The production editor requires a GitHub App. See the [example configuration](apps/cms/.env.example) and [CMS operations guide](docs/cms-operations.md).
 
-```bash
-pnpm preview
-```
-
-The preview is available at `http://127.0.0.1:4173`.
-
-## Editing portfolio content
-
-Edit [`data/profile.js`](data/profile.js) to revise the public profile:
-
-- `site` controls the site identity and canonical origin.
-- `profile` controls the hero, about copy, location, objective, photo, email, and social links. No telephone is published.
-- `experience` controls the five Work entries.
-- `education` controls Academic Background.
-- `credentials` controls certifications and learning paths.
-- `terminalSteps` controls the decorative security transcript. Keep every network target under the reserved `.test` domain so examples cannot target a real system.
-
-The UI reads these records directly; do not duplicate resume content in page components. Run `pnpm test` after an edit to validate required fields, normalized links, dates, and safe terminal targets.
-
-## Adding a blog post
-
-Follow the [Portuguese-first editor guide](docs/blog-editor-v2.md). Publish each language independently by approving the version, setting the article to Published and saving. The first qualifying commit determines the publication date for that language. Drafts are visible in the public Git repository. The English home page features the latest public English article and links to the Portuguese archive.
-
-The public article template adds section links, image enlargement and a localized contact signature. Edit the contact details in `data/profile.js`. Keep these elements out of individual Markdown posts.
-
-## Production delivery
-
-The [release workflow](.github/workflows/release.yml) runs on pushes to main and manual dispatch. It checks the public fingerprint and skips deployment for draft-only changes. There is no scheduled publication. Public changes go through the build, validation and static deployment pipeline. See the [CMS operations guide](docs/cms-operations.md) for the independent editorial deployment.
-
-## Static routes
-
-- `/` for the portfolio, English writing preview and contact
-- `/blog/` and `/pt/blog/` for localized indexes with search
-- `/blog/<slug>/` and `/pt/blog/<slug>/` for published versions
-- `/share/` for generated social preview images
-
-The build also generates the sitemap, robots file and search indexes.
+</details>

@@ -1,0 +1,82 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="264" viewBox="0 0 1024 264"
+     role="img" aria-labelledby="title description">
+  <title id="title">Publishing and serving lucas-reis.com</title>
+  <desc id="description">Keystatic commits posts to GitHub. GitHub Actions verifies the Next.js export and publishes it to Amazon S3. CloudFront serves those files to readers without contacting the editor.</desc>
+
+  <defs>
+    <pattern id="grid" width="64" height="44" patternUnits="userSpaceOnUse">
+      <path d="M0 44V0H64" fill="none" stroke="#80858a" stroke-opacity=".18"/>
+    </pattern>
+    <path id="arrow" d="M0 0h76m-10-10 10 10-10 10"/>
+    <style>
+      text { font: 700 25px system-ui, sans-serif; letter-spacing: -.6px }
+      .detail { font: 400 19px system-ui, sans-serif; letter-spacing: 0 }
+      .line { fill: none; stroke-width: 2.8; stroke-linejoin: round; stroke-linecap: round }
+    </style>
+  </defs>
+
+  <rect width="1024" height="264" fill="#fbfaf7"/>
+  <rect y="132" width="1024" height="132" fill="#151616"/>
+  <rect width="1024" height="264" fill="url(#grid)"/>
+
+  <!-- Publishing runs from left to right. -->
+  <g class="line" stroke="#0759b7">
+    <g transform="translate(42 44)">
+      <path d="M20 5H7a4 4 0 0 0-4 4v28a4 4 0 0 0 4 4h28a4 4 0 0 0 4-4V24"/>
+      <path d="m15 22 19-19q2-2 4 0l3 3q2 2 0 4L22 29l-9 2zM30 7l7 7"/>
+    </g>
+    <use href="#arrow" x="266" y="66"/>
+    <g transform="translate(389 44)">
+      <circle cx="8" cy="8" r="5"/>
+      <circle cx="8" cy="36" r="5"/>
+      <circle cx="36" cy="8" r="5"/>
+      <path d="M8 13v18m5 4c15 0 23-7 23-22"/>
+    </g>
+    <use href="#arrow" x="610" y="66"/>
+    <g transform="translate(730 44)">
+      <circle cx="22" cy="22" r="19"/>
+      <path d="m13 22 6 6 12-13"/>
+    </g>
+    <path d="M856 104v28"/>
+  </g>
+  <g fill="#11110f">
+    <text x="102" y="62">Keystatic</text>
+    <text x="449" y="62">GitHub</text>
+    <text x="790" y="62">GitHub Actions</text>
+  </g>
+  <g fill="#51534f">
+    <text class="detail" x="102" y="90">Edit posts</text>
+    <text class="detail" x="449" y="90">Push to main</text>
+    <text class="detail" x="790" y="90">Build and verify</text>
+  </g>
+
+  <!-- Only the static export crosses into the delivery path. -->
+  <g class="line" stroke="#89beff">
+    <path d="M856 132v26m-10-10 10 10 10-10"/>
+    <g transform="translate(730 176)">
+      <ellipse cx="22" cy="9" rx="19" ry="6"/>
+      <path d="m3 9 5 27c2 7 26 7 28 0l5-27M6 21c6 6 26 6 32 0"/>
+    </g>
+    <use href="#arrow" transform="translate(686 198) rotate(180)"/>
+    <g transform="translate(389 176)">
+      <circle cx="22" cy="22" r="19"/>
+      <ellipse cx="22" cy="22" rx="8" ry="19"/>
+      <path d="M3 22h38"/>
+    </g>
+    <use href="#arrow" transform="translate(342 198) rotate(180)"/>
+    <g transform="translate(42 176)">
+      <rect x="2" y="5" width="40" height="34" rx="4"/>
+      <path d="M2 15h40M9 10h1m5 0h1"/>
+    </g>
+  </g>
+  <g fill="#f2f1ed">
+    <text x="790" y="194">Amazon S3</text>
+    <text x="449" y="194">CloudFront</text>
+    <text x="102" y="194">Readers</text>
+  </g>
+  <g fill="#c4c7c0">
+    <text class="detail" x="790" y="222">Static files</text>
+    <text class="detail" x="449" y="222">Edge cache</text>
+    <text class="detail" x="102" y="222">lucas-reis.com</text>
+  </g>
+</svg>
